@@ -1,8 +1,6 @@
 package org.keycloak.admin.api;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -13,16 +11,16 @@ public class ListOptionsTest {
     @Test
     void testGetFieldsEmpty() {
         ListOptions options = new ListOptions();
-        options.setFields(Collections.emptySet());
+        options.setFields(Set.of());
         assertEquals("", options.fields);
-        assertEquals(Collections.emptySet(), options.getFields());
+        assertEquals(Set.of(), options.getFields());
     }
     
     @Test
     void testGetFields() {
         ListOptions options = new ListOptions();
         options.fields = "a,b";
-        assertEquals(new HashSet<>(Arrays.asList("a", "b")), options.getFields());
+        assertEquals(Set.of("a", "b"), options.getFields());
     }
 
     @Test

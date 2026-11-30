@@ -2,7 +2,6 @@ package org.keycloak.admin.api;
 
 import java.lang.annotation.Annotation;
 import java.net.URI;
-import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -169,12 +168,12 @@ class TypedResponseTest {
 
         @Override
         public Set<String> getAllowedMethods() {
-            return Collections.emptySet();
+            return Set.of();
         }
 
         @Override
         public Map<String, NewCookie> getCookies() {
-            return Collections.emptyMap();
+            return Map.of();
         }
 
         @Override
@@ -199,7 +198,7 @@ class TypedResponseTest {
 
         @Override
         public Set<Link> getLinks() {
-            return Collections.emptySet();
+            return Set.of();
         }
 
         @Override

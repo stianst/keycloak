@@ -31,7 +31,7 @@
     <properties>
         <!-- Minimum OpenJDK version for server and adapter modules -->
         <java.server.minimum.version>21</java.server.minimum.version>
-        <java.adapter.minimum.version>8</java.adapter.minimum.version>
+        <java.adapter.minimum.version>11</java.adapter.minimum.version>
         <java.adapter.jackson3.minimum.version>17</java.adapter.jackson3.minimum.version> <!-- Jackson 3 requires OpenJDK 17+ -->
 
         <!-- Maven -->
