@@ -254,7 +254,7 @@ public class TruststoreBuilder {
 
         if (defaultTrustStore.exists()) {
             String path = defaultTrustStore.getAbsolutePath();
-            mergeTrustStore(truststore, path, loadDefaultTruststore(path, type, password, provider));
+            mergeTrustStore(truststore, path, loadStore(path, type, password, provider));
         } else {
             LOGGER.warnf("Default truststore was to be included, but could not be found at: %s", defaultTrustStore);
         }
@@ -269,20 +269,6 @@ public class TruststoreBuilder {
             return jssecacertsFile;
         }
         return new File(securityDirectory, "cacerts");
-    }
-
-    /**
-     * Load a truststore, with extra fallbacks for the JRE cacerts file.
-     * cacerts uses "changeit" as a conventional default password, and may be JKS on older JDKs.
-     * When isImplicitJreTruststore is true, password and provider are always null.
-     */
-    private static KeyStore loadDefaultTruststore(String path, String type, String password, String provider) {
-        try {
-            return loadStore(path, type, password, provider);
-        } catch (Exception e) {
-            throw new RuntimeException(
-                    "Failed to initialize truststore: " + new File(path).getAbsolutePath() + ", type: " + type, e);
-        }
     }
 
     static KeyStore loadStore(String path, String type, String password) {
