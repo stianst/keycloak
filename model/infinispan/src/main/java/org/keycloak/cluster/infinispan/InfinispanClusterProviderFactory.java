@@ -255,19 +255,33 @@ public class InfinispanClusterProviderFactory implements ClusterProviderFactory,
             // the work cache. On split-brain healing, it's necessary for us to clear all local caches so that potentially
             // stale values are invalidated and subsequent requests are forced to read from the DB.
             localExecutor.execute(() ->
-                    Arrays.stream(InfinispanConnectionProvider.LOCAL_CACHE_NAMES)
-                            .map(name -> workCache.getCacheManager().getCache(name))
-                            .filter(cache -> cache.getCacheConfiguration().clustering().cacheMode() == CacheMode.LOCAL)
-                            .forEach(Cache::clear)
+                    DefaultInfinispanConnectionProviderFactory.runWithReadLockOnCacheManager(() -> {
+                        if (workCache.getStatus() != ComponentStatus.RUNNING) {
+                            logger.warn("work cache is not running, ignoring merge event for local caches");
+                            return;
+                        }
+                        Arrays.stream(InfinispanConnectionProvider.LOCAL_CACHE_NAMES)
+                                .filter(workCache.getCacheManager()::cacheExists)
+                                .map(name -> workCache.getCacheManager().getCache(name))
+                                .filter(cache -> cache.getCacheConfiguration().clustering().cacheMode() == CacheMode.LOCAL)
+                                .forEach(Cache::clear);
+                    })
             );
 
             if (Profile.isFeatureEnabled(Profile.Feature.PERSISTENT_USER_SESSIONS)) {
                 // If persistent user sessions are enabled, the reasoning from above is true for the user and client sessions as well.
                 // As the session caches are distributed caches and as this runs on every node, run it locally on each node.
                 localExecutor.execute(() ->
-                        Arrays.stream(InfinispanConnectionProvider.USER_AND_CLIENT_SESSION_CACHES)
-                                .map(name -> workCache.getCacheManager().getCache(name).getAdvancedCache().withFlags(Flag.CACHE_MODE_LOCAL))
-                                .forEach(Cache::clear)
+                        DefaultInfinispanConnectionProviderFactory.runWithReadLockOnCacheManager(() -> {
+                            if (workCache.getStatus() != ComponentStatus.RUNNING) {
+                                logger.warn("work cache is not running, ignoring merge event for session caches");
+                                return;
+                            }
+                            Arrays.stream(InfinispanConnectionProvider.USER_AND_CLIENT_SESSION_CACHES)
+                                    .filter(workCache.getCacheManager()::cacheExists)
+                                    .map(name -> workCache.getCacheManager().getCache(name).getAdvancedCache().withFlags(Flag.CACHE_MODE_LOCAL))
+                                    .forEach(Cache::clear);
+                        })
                 );
             }
         }
