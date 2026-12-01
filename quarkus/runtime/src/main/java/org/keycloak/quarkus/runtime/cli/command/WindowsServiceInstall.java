@@ -213,6 +213,11 @@ public class WindowsServiceInstall extends AbstractCommand {
         cmd.add("--LogPath=" + logPath);
         cmd.add("--LogLevel=Info");
 
+        String javaHome = System.getenv("JAVA_HOME");
+        if (javaHome != null && !javaHome.isEmpty()) {
+            cmd.add("++Environment=JAVA_HOME=" + javaHome);
+        }
+
         // Configure service account
         if (serviceUser != null && !serviceUser.isEmpty()) {
             picocli.println("Configuring service to run as user: " + serviceUser);
